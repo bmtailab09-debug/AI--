@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>고등학교 인공지능 윤리 인터랙티브 클래스</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* CSS Theme Variables */
+        :root[data-theme="dark"] {
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-card-hover: #334155;
+            --bg-header: rgba(30, 41, 59, 0.85);
+            --bg-inner: #0f172a;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --svg-bg: #1e293b;
+            --svg-card-bg: #334155;
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #06b6d4;
+            --accent-pink: #ec4899;
+            --accent-amber: #f59e0b;
+            --accent-green: #10b981;
+        }
+
+        :root[data-theme="light"] {
+            --bg-dark: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-card-hover: #f1f5f9;
+            --bg-header: rgba(255, 255, 255, 0.85);
+            --bg-inner: #f1f5f9;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --svg-bg: #f1f5f9;
+            --svg-card-bg: #e2e8f0;
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary: #0284c7;
+            --accent-pink: #db2777;
+            --accent-amber: #d97706;
+            --accent-green: #059669;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header & Navigation */
+        header {
+            background: var(--bg-header);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        nav {
+            display: flex;
+            gap: 0.4rem;
+            background: var(--bg-inner);
+            padding: 0.35rem;
+            border-radius: 9999px;
+            border: 1px solid var(--border-color);
+        }
+
+        .nav-link {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 0.55rem 1.25rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-link.active {
+            background: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.3);
+        }
+
+        .nav-link:hover:not(.active) {
+            color: var(--text-main);
+        }
+
+        /* Theme Toggle Button */
+        .theme-toggle-btn {
+            background: var(--bg-inner);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.55rem 1rem;
+            border-radius: 9999px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .theme-toggle-btn:hover {
+            border-color: var(--primary);
+        }
+
+        /* Container & Layout */
+        main {
+            flex: 1;
+            max-width: 1280px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease-in-out forwards;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Hero Banner */
+        .hero {
+            position: relative;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.12) 0%, rgba(6, 182, 212, 0.08) 100%);
+            border: 1px solid var(--border-color);
+            border-radius: 1.5rem;
+            padding: 2.5rem 2rem;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .hero badge {
+            display: inline-block;
+            padding: 0.35rem 0.85rem;
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+
+        .hero h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 0.75rem;
+            line-height: 1.3;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+        }
+
+        /* Grid Cards */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1.25rem;
+            padding: 1.75rem;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 1.25rem;
+            color: var(--text-main);
+        }
+
+        .card-header i {
+            color: var(--secondary);
+        }
+
+        /* Visual Media Frame */
+        .media-frame {
+            width: 100%;
+            height: 220px;
+            border-radius: 0.85rem;
+            overflow: hidden;
+            position: relative;
+            background: var(--svg-bg);
+            border: 1px solid var(--border-color);
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Simulator Styles */
+        .control-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .control-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        input[type=range] {
+            width: 100%;
+            height: 8px;
+            background: var(--border-color);
+            border-radius: 4px;
+            outline: none;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        .sim-result-card {
+            background: var(--bg-inner);
+            border: 1px solid var(--border-color);
+            border-left: 5px solid var(--accent-pink);
+            border-radius: 0.85rem;
+            padding: 1.25rem;
+            margin-top: 1.5rem;
+        }
+
+        .metric-value {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: var(--accent-pink);
+            margin: 0.25rem 0;
+        }
+
+        /* Interactive Dilemma Voting */
+        .dilemma-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1.25rem;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .dilemma-body {
+            padding: 1.5rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .btn-group-vote {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.85rem;
+            margin-top: 1.25rem;
+        }
+
+        .btn {
+            padding: 0.85rem 1.2rem;
+            border-radius: 0.6rem;
+            font-weight: 700;
+            font-size: 0.95rem;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+        }
+        .btn-outline:hover {
+            background: var(--bg-inner);
+            border-color: var(--primary);
+        }
+
+        .poll-box {
+            display: none;
+            background: var(--bg-inner);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-top: 1.25rem;
+        }
+
+        .progress-bg {
+            height: 12px;
+            background: var(--border-color);
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 0.5rem 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
+            width: 0%;
+            transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Discussion Roleplay Board */
+        .role-selector-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .role-chip {
+            background: var(--bg-inner);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 0.75rem 0.5rem;
+            text-align: center;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .role-chip.selected {
+            border-color: var(--secondary);
+            background: rgba(6, 182, 212, 0.15);
+            color: var(--secondary);
+        }
+
+        .discussion-feed {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .comment-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 0.85rem;
+            padding: 1.25rem;
+        }
+
+        .comment-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.6rem;
+        }
+
+        .badge-role {
+            padding: 0.25rem 0.65rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        /* Quiz UI */
+        .quiz-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 1.25rem;
+            padding: 1.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .option-item {
+            background: var(--bg-inner);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            padding: 1rem 1.25rem;
+            margin-top: 0.75rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .option-item:hover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.08);
+        }
+
+        .option-item.correct {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: var(--accent-green);
+            color: var(--accent-green);
+            font-weight: 700;
+        }
+
+        .option-item.wrong {
+            background: rgba(236, 72, 153, 0.15);
+            border-color: var(--accent-pink);
+            color: var(--accent-pink);
+            font-weight: 700;
+        }
+
+        footer {
+            border-top: 1px solid var(--border-color);
+            padding: 2rem;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            background: var(--bg-card);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand">
+            <i class="fa-solid fa-brain"></i> AI Ethics Interactive
+        </div>
+        <div class="nav-container">
+            <nav>
+                <button class="nav-link active" onclick="switchTab('tab-bias')">
+                    <i class="fa-solid fa-sliders"></i> 1. 편향 시뮬레이션
+                </button>
+                <button class="nav-link" onclick="switchTab('tab-dilemma')">
+                    <i class="fa-solid fa-scale-balanced"></i> 2. 딜레마 투표
+                </button>
+                <button class="nav-link" onclick="switchTab('tab-debate')">
+                    <i class="fa-solid fa-comments"></i> 3. 공청회 토론
+                </button>
+                <button class="nav-link" onclick="switchTab('tab-quiz')">
+                    <i class="fa-solid fa-circle-check"></i> 4. 개념 퀴즈
+                </button>
+            </nav>
+            <button class="theme-toggle-btn" onclick="toggleTheme()">
+                <i class="fa-solid fa-moon" id="theme-icon"></i>
+                <span id="theme-text">다크 모드</span>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <!-- TAB 1: DATASET BIAS SIMULATOR -->
+        <div id="tab-bias" class="tab-content active">
+            <div class="hero">
+                <badge><i class="fa-solid fa-vial"></i> 실습 시뮬레이터</badge>
+                <h1>인공지능의 편향성 탐구하기</h1>
+                <p>AI 채용 프로그램이 학습하는 데이터의 구성 비율과 가중치를 직접 변경해보고, AI 판단 결과에 특정 집단에 대한 편향성이 어떻게 나타나는지 확인해 보세요.</p>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fa-solid fa-database"></i> 학습 데이터 및 조건 설정
+                    </div>
+
+                    <div class="media-frame">
+                        <svg width="100%" height="100%" viewBox="0 0 400 200">
+                            <rect x="30" y="40" width="150" height="120" rx="10" fill="var(--svg-card-bg)" />
+                            <text x="105" y="80" fill="var(--primary)" font-size="14" text-anchor="middle" font-weight="bold">남성 면접 데이터</text>
+                            <text x="105" y="110" fill="var(--primary)" font-size="28" text-anchor="middle" font-weight="900" id="svg-male-text">80%</text>
+
+                            <rect x="220" y="40" width="150" height="120" rx="10" fill="var(--svg-card-bg)" />
+                            <text x="295" y="80" fill="var(--accent-pink)" font-size="14" text-anchor="middle" font-weight="bold">여성 면접 데이터</text>
+                            <text x="295" y="110" fill="var(--accent-pink)" font-size="28" text-anchor="middle" font-weight="900" id="svg-female-text">20%</text>
+                        </svg>
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>남성 지원자 학습 데이터 비율</span>
+                            <span id="male-percent-txt" style="color:var(--primary)">80%</span>
+                        </div>
+                        <input type="range" id="male-range" min="10" max="90" value="80" oninput="runSim()">
+                    </div>
+
+                    <div class="control-group">
+                        <div class="control-label">
+                            <span>외적 요인(음성/표정) 평가 가중치</span>
+                            <span id="weight-percent-txt" style="color:var(--secondary)">70%</span>
+                        </div>
+                        <input type="range" id="weight-range" min="0" max="100" value="70" oninput="runSim()">
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <i class="fa-solid fa-chart-pie"></i> AI 평가 편향 진단 결과
+                    </div>
+
+                    <div class="sim-result-card">
+                        <div style="font-size:0.9rem; color:var(--text-muted)">성별 불이익 편향 지수 (Hazard Ratio)</div>
+                        <div class="metric-value" id="bias-risk-score">고위험 (76%)</div>
+                        <p id="bias-desc" style="color:var(--text-main); font-size:0.95rem;">
+                            학습 데이터 내 특정 성별의 과다 수집과 외적 요인 가중치 과다 설정으로 인해, 여성 지원자에 대한 불합리한 감점이 발생하고 있습니다.
+                        </p>
+                    </div>
+
+                    <div style="margin-top:1.25rem; padding:1.25rem; background:rgba(6,182,212,0.1); border-radius:0.85rem; border:1px solid var(--secondary);">
+                        <strong style="color:var(--secondary)"><i class="fa-solid fa-lightbulb"></i> 교과서 연결 포인트:</strong>
+                        <p style="font-size:0.88rem; color:var(--text-muted); margin-top:0.4rem;">
+                            "인공지능은 중립적이라 생각하지만, 인간이 만든 데이터와 알고리즘에 기반해 학습하기 때문에 학습 데이터 불균형이나 알고리즘 설정에 따라 편향성을 가질 수 있다."
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: DILEMMA -->
+        <div id="tab-dilemma" class="tab-content">
+            <div class="hero">
+                <badge><i class="fa-solid fa-car"></i> 사고 실험</badge>
+                <h1>인공지능과 윤리적 딜레마</h1>
+                <p>위급 상황에서 자율주행 자동차가 내려야 하는 선택을 직접 고민하고 학급 친구들과 의견을 비교해 보세요.</p>
+            </div>
+
+            <div class="grid-2">
+                <!-- Case 1 -->
+                <div class="dilemma-card">
+                    <div class="media-frame" style="height:200px; margin-bottom:0; border-radius:1.25rem 1.25rem 0 0;">
+                        <svg width="100%" height="100%" viewBox="0 0 400 200">
+                            <line x1="0" y1="100" x2="400" y2="100" stroke="var(--border-color)" stroke-width="20" />
+                            <rect x="50" y="80" width="70" height="40" rx="8" fill="var(--primary)" />
+                            <text x="85" y="105" fill="#fff" font-size="12" text-anchor="middle" font-weight="bold">자율주행차</text>
+                            <circle x="300" y="100" r="15" fill="var(--accent-pink)" />
+                            <text x="300" y="105" fill="#fff" font-size="12" text-anchor="middle">보행자</text>
+                            <rect x="230" y="20" width="30" height="40" fill="var(--accent-amber)" />
+                            <text x="245" y="45" fill="#000" font-size="10" text-anchor="middle">가로수</text>
+                        </svg>
+                    </div>
+                    <div class="dilemma-body">
+                        <div class="card-header" style="margin-bottom:0.5rem;">사례 A: 운전자 vs 보행자</div>
+                        <p style="font-size:0.9rem; color:var(--text-muted);">
+                            브레이크가 고장 난 자율주행 차 앞에 신호를 위반한 보행자가 나타났습니다. 핸들을 틀면 가로수에 충돌해 운전자가 다치고, 직진하면 보행자가 다칩니다.
+                        </p>
+                        <div class="btn-group-vote">
+                            <button class="btn btn-outline" onclick="voteDilemma('A', 'driver')">운전자 우선 보호</button>
+                            <button class="btn btn-primary" onclick="voteDilemma('A', 'pedestrian')">보행자 우선 보호</button>
+                        </div>
+                        <div id="poll-A" class="poll-box">
+                            <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
+                                <span>운전자 보호: <b id="cnt-A-driver">12</b>표</span>
+                                <span>보행자 보호: <b id="cnt-A-ped">28</b>표</span>
+                            </div>
+                            <div class="progress-bg">
+                                <div id="bar-A" class="progress-bar"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case 2 -->
+                <div class="dilemma-card">
+                    <div class="media-frame" style="height:200px; margin-bottom:0; border-radius:1.25rem 1.25rem 0 0;">
+                        <svg width="100%" height="100%" viewBox="0 0 400 200">
+                            <rect x="180" y="140" width="40" height="50" rx="5" fill="var(--secondary)" />
+                            <text x="200" y="170" fill="#fff" font-size="12" text-anchor="middle">자율주행차</text>
+                            <circle x="100" y="50" r="18" fill="var(--accent-amber)" />
+                            <text x="100" y="55" fill="#000" font-size="11" text-anchor="middle">노인</text>
+                            <circle x="300" y="50" r="14" fill="var(--accent-pink)" />
+                            <text x="300" y="55" fill="#fff" font-size="11" text-anchor="middle">어린이</text>
+                        </svg>
+                    </div>
+                    <div class="dilemma-body">
+                        <div class="card-header" style="margin-bottom:0.5rem;">사례 B: 노인 vs 어린이 (MIT 모럴 머신)</div>
+                        <p style="font-size:0.9rem; color:var(--text-muted);">
+                            충돌을 피할 수 없을 때 좌측에는 노인이, 우측에는 어린이가 걸어가고 있습니다. AI 알고리즘은 누구를 먼저 피해 회피 조향을 해야 할까요?
+                        </p>
+                        <div class="btn-group-vote">
+                            <button class="btn btn-outline" onclick="voteDilemma('B', 'elder')">노인 회피 (어린이 보호)</button>
+                            <button class="btn btn-primary" onclick="voteDilemma('B', 'child')">어린이 회피 (노인 보호)</button>
+                        </div>
+                        <div id="poll-B" class="poll-box">
+                            <div style="display:flex; justify-content:space-between; font-size:0.85rem;">
+                                <span>어린이 보호 우선: <b id="cnt-B-elder">31</b>표</span>
+                                <span>노인 보호 우선: <b id="cnt-B-child">9</b>표</span>
+                            </div>
+                            <div class="progress-bg">
+                                <div id="bar-B" class="progress-bar"></div>
+                            </div>
+                            <p style="font-size:0.78rem; color:var(--accent-amber); margin-top:0.4rem;">
+                                💡 Global Survey: 북미/유럽 문화권은 '어린이 우선', 동양권 문화권은 상대적으로 '어르신 존중' 경향을 보였습니다.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: DEBATE -->
+        <div id="tab-debate" class="tab-content">
+            <div class="hero">
+                <badge><i class="fa-solid fa-users"></i> 역할극 토론</badge>
+                <h1>자율주행 알고리즘 입법 공청회</h1>
+                <p>각자 배정된 사회적 역할을 맡아, 인공지능 윤리 기준을 어떻게 법적으로 정립해야 할지 주장을 남겨보세요.</p>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <i class="fa-solid fa-user-tag"></i> 내 역할 선택하기
+                </div>
+
+                <div class="role-selector-grid">
+                    <div class="role-chip selected" onclick="selectRole(this, 'driver')">🚘 운전자</div>
+                    <div class="role-chip" onclick="selectRole(this, 'pedestrian')">🚶 보행자</div>
+                    <div class="role-chip" onclick="selectRole(this, 'dev')">💻 AI 개발자</div>
+                    <div class="role-chip" onclick="selectRole(this, 'gov')">🏛 입법/정책관</div>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-bottom:1rem;">
+                    <input type="text" id="user-name" placeholder="이름 (예: 3모둠 김윤리)" style="padding:0.75rem; background:var(--bg-inner); border:1px solid var(--border-color); border-radius:0.5rem; color:var(--text-main);">
+                    <input type="text" id="user-claim" placeholder="한 줄 핵심 주장" style="padding:0.75rem; background:var(--bg-inner); border:1px solid var(--border-color); border-radius:0.5rem; color:var(--text-main);">
+                </div>
+
+                <textarea id="user-reason" rows="3" placeholder="주장에 대한 논리적 근거를 교과서 개념을 활용해 적어주세요." style="width:100%; padding:0.75rem; background:var(--bg-inner); border:1px solid var(--border-color); border-radius:0.5rem; color:var(--text-main); margin-bottom:1rem;"></textarea>
+
+                <button class="btn btn-primary" style="width:100%" onclick="submitDebate()">
+                    <i class="fa-solid fa-paper-plane"></i> 공청회 의견 등록하기
+                </button>
+            </div>
+
+            <div class="discussion-feed" id="debate-feed">
+                <div class="comment-card">
+                    <div class="comment-meta">
+                        <div>
+                            <strong style="margin-right:0.5rem;">2모둠 이개발</strong>
+                            <span class="badge-role" style="background:rgba(99,102,241,0.15); color:var(--primary); border:1px solid var(--primary);">💻 AI 개발자</span>
+                        </div>
+                        <button class="btn btn-outline" style="padding:0.3rem 0.6rem; font-size:0.8rem;" onclick="likePost(this)">
+                            ❤️ <span>8</span>
+                        </button>
+                    </div>
+                    <p style="font-weight:700; margin-bottom:0.3rem;">"제조사의 예측 가능성과 안정적 보상이 보장되어야 기술 발전이 가능합니다."</p>
+                    <p style="font-size:0.9rem; color:var(--text-muted);">
+                        윤리적 딜레마 상황을 완전하게 기계에 맡기는 것은 불가능하므로, 명확한 법적 표준과 책임 소재 완화 기준이 마련되어야만 산업이 성찰할 수 있습니다.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: QUIZ -->
+        <div id="tab-quiz" class="tab-content">
+            <div class="hero">
+                <badge><i class="fa-solid fa-graduation-cap"></i> 형성 평가</badge>
+                <h1>단원 핵심 개념 확인 퀴즈</h1>
+                <p>오늘 학습한 인공지능 편향성과 윤리적 딜레마의 주요 개념을 문제를 풀며 점검해 보세요.</p>
+            </div>
+
+            <div class="quiz-card">
+                <div style="font-size:1.1rem; font-weight:700; margin-bottom:1rem;">
+                    Q1. 인공지능이 편향성을 가지게 되는 근본적인 이유로 가장 타당한 것은?
+                </div>
+                <div class="option-item" onclick="answerQuiz(this, false)">
+                    <span>①</span> AI 알고리즘 내부에서 독립적이고 자유로운 감정을 스스로 생성하기 때문이다.
+                </div>
+                <div class="option-item" onclick="answerQuiz(this, true)">
+                    <span>②</span> 인간이 수집한 편향된 데이터와 알고리즘 가중치 설정에 기반해 학습하기 때문이다.
+                </div>
+                <div class="option-item" onclick="answerQuiz(this, false)">
+                    <span>③</span> AI는 기계 학습을 진행할수록 항상 완전무결한 중립 상태로 수렴하기 때문이다.
+                </div>
+            </div>
+
+            <div class="quiz-card">
+                <div style="font-size:1.1rem; font-weight:700; margin-bottom:1rem;">
+                    Q2. 트롤리 딜레마 실험에서 [선로 전환기를 당기는 행동]과 [사람을 육교에서 직접 밀어 떨어뜨리는 행동]에 대해 사람들의 도덕적 승인율 차이가 발생하는 원인은?
+                </div>
+                <div class="option-item" onclick="answerQuiz(this, false)">
+                    <span>①</span> 희생되는 인원수의 차이
+                </div>
+                <div class="option-item" onclick="answerQuiz(this, true)">
+                    <span>②</span> 타인의 죽음에 대해 개인이 직접적으로 물리적 개입을 하느냐의 도덕적 차이
+                </div>
+                <div class="option-item" onclick="answerQuiz(this, false)">
+                    <span>③</span> 사건이 일어나는 장소의 높낮이 및 신체적 무게 차이
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        고등학교 인공지능 기초 교과 연계 - II. 인공지능의 사회적 영향 (2-2 인공지능의 편향과 딜레마)
+    </footer>
+
+    <script>
+        let currentRole = 'driver';
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+
+            const icon = document.getElementById('theme-icon');
+            const text = document.getElementById('theme-text');
+
+            if (newTheme === 'light') {
+                icon.className = 'fa-solid fa-sun';
+                text.innerText = '라이트 모드';
+            } else {
+                icon.className = 'fa-solid fa-moon';
+                text.innerText = '다크 모드';
+            }
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+
+            document.getElementById(tabId).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        function runSim() {
+            const maleVal = parseInt(document.getElementById('male-range').value);
+            const weightVal = parseInt(document.getElementById('weight-range').value);
+
+            document.getElementById('male-percent-txt').innerText = maleVal + '%';
+            document.getElementById('weight-percent-txt').innerText = weightVal + '%';
+
+            document.getElementById('svg-male-text').innerHTML = maleVal + '%';
+            document.getElementById('svg-female-text').innerHTML = (100 - maleVal) + '%';
+
+            const risk = Math.min(99, Math.max(10, Math.round(maleVal * 0.65 + weightVal * 0.35)));
+            const scoreEl = document.getElementById('bias-risk-score');
+            const descEl = document.getElementById('bias-desc');
+
+            if (risk > 65) {
+                scoreEl.innerText = `고위험 (${risk}%)`;
+                scoreEl.style.color = 'var(--accent-pink)';
+                descEl.innerText = '학습 데이터 내 남성 비율 과다 및 외적 가중치가 높아서, 여성 및 소수자 지원자에 대한 왜곡된 감점 결과가 강하게 나타납니다.';
+            } else if (risk > 40) {
+                scoreEl.innerText = `주의 (${risk}%)`;
+                scoreEl.style.color = 'var(--accent-amber)';
+                descEl.innerText = '어느 정도의 편향성이 의심됩니다. 데이터 정제 및 알고리즘 가중치 재조정이 권장됩니다.';
+            } else {
+                scoreEl.innerText = `양호 (${risk}%)`;
+                scoreEl.style.color = 'var(--accent-green)';
+                descEl.innerText = '데이터 구성과 평가 항목이 비교적 균형을 이루고 있어 편향 발생 가능성이 적습니다.';
+            }
+        }
+
+        const pollData = {
+            A: { driver: 12, pedestrian: 28 },
+            B: { elder: 31, child: 9 }
+        };
+
+        function voteDilemma(caseId, key) {
+            pollData[caseId][key]++;
+            const pollBox = document.getElementById(`poll-${caseId}`);
+            pollBox.style.display = 'block';
+
+            if(caseId === 'A') {
+                document.getElementById('cnt-A-driver').innerText = pollData.A.driver;
+                document.getElementById('cnt-A-ped').innerText = pollData.A.pedestrian;
+                const pct = Math.round((pollData.A.pedestrian / (pollData.A.driver + pollData.A.pedestrian)) * 100);
+                document.getElementById('bar-A').style.width = pct + '%';
+            } else {
+                document.getElementById('cnt-B-elder').innerText = pollData.B.elder;
+                document.getElementById('cnt-B-child').innerText = pollData.B.child;
+                const pct = Math.round((pollData.B.elder / (pollData.B.elder + pollData.B.child)) * 100);
+                document.getElementById('bar-B').style.width = pct + '%';
+            }
+        }
+
+        function selectRole(elem, role) {
+            document.querySelectorAll('.role-chip').forEach(el => el.classList.remove('selected'));
+            elem.classList.add('selected');
+            currentRole = role;
+        }
+
+        function submitDebate() {
+            const name = document.getElementById('user-name').value.trim() || '무명 학생';
+            const claim = document.getElementById('user-claim').value.trim();
+            const reason = document.getElementById('user-reason').value.trim();
+
+            if(!claim || !reason) {
+                alert('주장과 이유를 모두 적어주세요!');
+                return;
+            }
+
+            const roleMap = {
+                driver: { name: '🚘 운전자' },
+                pedestrian: { name: '🚶 보행자' },
+                dev: { name: '💻 AI 개발자' },
+                gov: { name: '🏛 입법/정책관' }
+            };
+
+            const r = roleMap[currentRole];
+            const feed = document.getElementById('debate-feed');
+
+            const card = document.createElement('div');
+            card.className = 'comment-card';
+            card.innerHTML = `
+                <div class="comment-meta">
+                    <div>
+                        <strong style="margin-right:0.5rem;">${name}</strong>
+                        <span class="badge-role" style="background:rgba(99,102,241,0.15); color:var(--primary); border:1px solid var(--primary);">${r.name}</span>
+                    </div>
+                    <button class="btn btn-outline" style="padding:0.3rem 0.6rem; font-size:0.8rem;" onclick="likePost(this)">
+                        ❤️ <span>0</span>
+                    </button>
+                </div>
+                <p style="font-weight:700; margin-bottom:0.3rem;">"${claim}"</p>
+                <p style="font-size:0.9rem; color:var(--text-muted);">${reason}</p>
+            `;
+
+            feed.prepend(card);
+            document.getElementById('user-claim').value = '';
+            document.getElementById('user-reason').value = '';
+        }
+
+        function likePost(btn) {
+            const span = btn.querySelector('span');
+            span.innerText = parseInt(span.innerText) + 1;
+        }
+
+        function answerQuiz(elem, isCorrect) {
+            const parent = elem.parentElement;
+            parent.querySelectorAll('.option-item').forEach(el => el.classList.remove('correct', 'wrong'));
+            if(isCorrect) {
+                elem.classList.add('correct');
+            } else {
+                elem.classList.add('wrong');
+            }
+        }
+    </script>
+</body>
+</html>
