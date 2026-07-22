@@ -1,0 +1,2392 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>설비보전기사 필기 스마트 퀴즈 시스템</title>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- KaTeX for Math Equations -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+    <style>
+        /* Design System CSS Tokens */
+        :root[data-theme="dark"] {
+            --bg-page: #0b0f19;
+            --bg-card: rgba(22, 30, 49, 0.7);
+            --bg-card-hover: rgba(30, 41, 69, 0.8);
+            --bg-sidebar: #111827;
+            --bg-pill: #1f2937;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --text-on-accent: #ffffff;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --border-active: rgba(99, 102, 241, 0.4);
+            
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.35);
+            --secondary: #06b6d4;
+            --accent-green: #10b981;
+            --accent-green-bg: rgba(16, 185, 129, 0.15);
+            --accent-red: #ef4444;
+            --accent-red-bg: rgba(239, 68, 68, 0.15);
+            --accent-orange: #f59e0b;
+            
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.2);
+            --shadow-md: 0 8px 16px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 16px 32px rgba(0, 0, 0, 0.4);
+            --glass-backdrop: blur(12px);
+        }
+
+        :root[data-theme="light"] {
+            --bg-page: #f8fafc;
+            --bg-card: rgba(255, 255, 255, 0.8);
+            --bg-card-hover: rgba(241, 245, 249, 0.9);
+            --bg-sidebar: #ffffff;
+            --bg-pill: #f1f5f9;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --text-on-accent: #ffffff;
+            --border-color: rgba(15, 23, 42, 0.08);
+            --border-active: rgba(79, 70, 229, 0.4);
+            
+            --primary: #4f46e5;
+            --primary-glow: rgba(79, 70, 229, 0.15);
+            --secondary: #0284c7;
+            --accent-green: #059669;
+            --accent-green-bg: rgba(5, 150, 105, 0.1);
+            --accent-red: #dc2626;
+            --accent-red-bg: rgba(220, 38, 38, 0.1);
+            --accent-orange: #d97706;
+            
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 8px 16px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 16px 32px rgba(0, 0, 0, 0.1);
+            --glass-backdrop: blur(12px);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', 'Noto Sans KR', sans-serif;
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s, transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Ambient Background Glow */
+        .ambient-glow {
+            position: fixed;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--primary-glow) 0%, rgba(0,0,0,0) 70%);
+            top: -200px;
+            right: -200px;
+            z-index: -1;
+            pointer-events: none;
+            filter: blur(80px);
+        }
+
+        .ambient-glow-2 {
+            position: fixed;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(6, 182, 212, 0.15) 0%, rgba(0,0,0,0) 70%);
+            bottom: -150px;
+            left: -150px;
+            z-index: -1;
+            pointer-events: none;
+            filter: blur(80px);
+        }
+
+        /* Header Navigation */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.25rem 2.5rem;
+            background: var(--bg-card);
+            backdrop-filter: var(--glass-backdrop);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            cursor: pointer;
+        }
+
+        .logo-area i {
+            font-size: 1.4rem;
+            -webkit-text-fill-color: initial;
+            color: var(--primary);
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+        }
+
+        .btn-theme {
+            background: var(--bg-pill);
+            border: 1px solid var(--border-color);
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-main);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-theme:hover {
+            transform: scale(1.05);
+            border-color: var(--primary);
+        }
+
+        .stats-pill {
+            background: var(--bg-pill);
+            border: 1px solid var(--border-color);
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stats-pill i {
+            color: var(--accent-orange);
+        }
+
+        /* Container Layout */
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2.5rem 1.5rem;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        /* Home Screen */
+        .screen {
+            width: 100%;
+            display: none;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero-section {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .hero-section h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.75rem;
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, var(--text-main) 40%, var(--text-muted) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-section p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+
+        /* Dashboard Overview Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+            width: 100%;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .dashboard-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 1.5rem;
+            backdrop-filter: var(--glass-backdrop);
+            box-shadow: var(--shadow-md);
+        }
+
+        .dashboard-card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-main);
+        }
+
+        .dashboard-card h3 i {
+            color: var(--primary);
+        }
+
+        .stats-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            text-align: center;
+        }
+
+        .stat-item {
+            background: var(--bg-pill);
+            padding: 1rem 0.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Modes Grid */
+        .modes-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1.25rem;
+            align-self: flex-start;
+        }
+
+        .modes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            width: 100%;
+            margin-bottom: 3rem;
+        }
+
+        .mode-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2rem 1.5rem;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            box-shadow: var(--shadow-md);
+            backdrop-filter: var(--glass-backdrop);
+        }
+
+        .mode-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 12px 24px rgba(99, 102, 241, 0.15);
+        }
+
+        .mode-icon {
+            width: 54px;
+            height: 54px;
+            border-radius: 16px;
+            background: var(--bg-pill);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .mode-card:hover .mode-icon {
+            background: var(--primary);
+            color: var(--text-on-accent);
+        }
+
+        .mode-card h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .mode-card p {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* Subject select overlay */
+        .subject-selector {
+            display: none;
+            grid-template-columns: 1fr;
+            gap: 0.5rem;
+            width: 100%;
+            margin-top: 0.5rem;
+            background: var(--bg-pill);
+            padding: 0.75rem;
+            border-radius: 12px;
+            animation: slideDown 0.25s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .subject-opt {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 0.65rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-align: left;
+            cursor: pointer;
+            color: var(--text-main);
+        }
+
+        .subject-opt:hover {
+            border-color: var(--primary);
+            background: var(--primary-glow);
+        }
+
+        /* Settings Card */
+        .quiz-settings {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg-pill);
+            padding: 1rem 1.5rem;
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            width: 100%;
+            border: 1px solid var(--border-color);
+        }
+
+        .toggle-group {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .toggle-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            background: var(--border-color);
+            border-radius: 9999px;
+            display: inline-block;
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: white;
+            top: 3px;
+            left: 3px;
+            transition: left 0.2s;
+        }
+
+        .toggle-checkbox {
+            display: none;
+        }
+
+        .toggle-checkbox:checked + .toggle-switch {
+            background: var(--accent-green);
+        }
+
+        .toggle-checkbox:checked + .toggle-switch::after {
+            left: 23px;
+        }
+
+        /* Quiz Panel Screen */
+        .quiz-layout {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 1.5rem;
+            width: 100%;
+            align-items: start;
+        }
+
+        @media (max-width: 992px) {
+            .quiz-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .quiz-main {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .quiz-header {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 1.25rem 1.5rem;
+            backdrop-filter: var(--glass-backdrop);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .quiz-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .quiz-subject {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .quiz-progress-text {
+            font-size: 1.25rem;
+            font-weight: 800;
+        }
+
+        .quiz-timer {
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--accent-orange);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--bg-pill);
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .quiz-timer.urgent {
+            color: var(--accent-red);
+            animation: pulse 1s infinite alternate;
+        }
+
+        /* Progress Bar */
+        .progress-bar-container {
+            width: 100%;
+            height: 6px;
+            background: var(--bg-pill);
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 9999px;
+            transition: width 0.3s ease;
+        }
+
+        /* Question Container */
+        .question-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 2.25rem;
+            backdrop-filter: var(--glass-backdrop);
+            box-shadow: var(--shadow-md);
+            position: relative;
+        }
+
+        .question-actions-top {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .btn-icon {
+            background: var(--bg-pill);
+            border: 1px solid var(--border-color);
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: var(--text-main);
+        }
+
+        .btn-icon:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-icon.active {
+            background: var(--primary-glow);
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .question-text {
+            font-size: 1.15rem;
+            font-weight: 600;
+            line-height: 1.7;
+            margin-bottom: 2rem;
+            margin-top: 1.5rem;
+            white-space: pre-line;
+        }
+
+        /* Option List */
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.875rem;
+        }
+
+        .option-item {
+            background: var(--bg-pill);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.1rem 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-weight: 500;
+            line-height: 1.4;
+            font-size: 1rem;
+        }
+
+        .option-item:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--primary);
+            transform: translateX(3px);
+        }
+
+        .option-prefix {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 1.5px solid var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .option-item.selected {
+            background: var(--primary-glow);
+            border-color: var(--primary);
+            box-shadow: 0 0 12px rgba(99, 102, 241, 0.1);
+        }
+
+        .option-item.selected .option-prefix {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: var(--text-on-accent);
+        }
+
+        /* Correct / Incorrect states in Practice Mode */
+        .option-item.correct {
+            background: var(--accent-green-bg);
+            border-color: var(--accent-green);
+        }
+
+        .option-item.correct .option-prefix {
+            background: var(--accent-green);
+            border-color: var(--accent-green);
+            color: white;
+        }
+
+        .option-item.incorrect {
+            background: var(--accent-red-bg);
+            border-color: var(--accent-red);
+        }
+
+        .option-item.incorrect .option-prefix {
+            background: var(--accent-red);
+            border-color: var(--accent-red);
+            color: white;
+        }
+
+        /* Explanation Box */
+        .explanation-box {
+            margin-top: 2rem;
+            background: var(--bg-pill);
+            border-left: 4px solid var(--accent-green);
+            padding: 1.5rem;
+            border-radius: 0 16px 16px 0;
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .explanation-box h4 {
+            color: var(--accent-green);
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .explanation-text {
+            color: var(--text-main);
+            white-space: pre-line;
+            margin-bottom: 0.75rem;
+        }
+
+        .study-point {
+            font-weight: 500;
+            border-top: 1px dashed var(--border-color);
+            padding-top: 0.75rem;
+            margin-top: 0.75rem;
+            color: var(--accent-orange);
+            font-size: 0.85rem;
+        }
+
+        /* Navigation Buttons */
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1.5rem;
+            gap: 1rem;
+        }
+
+        .btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.85rem 1.75rem;
+            border-radius: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn:hover {
+            border-color: var(--primary);
+            background: var(--bg-card-hover);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: var(--text-on-accent);
+            border-color: var(--primary);
+        }
+
+        .btn-primary:hover {
+            background: #4f46e5;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-danger {
+            background: var(--accent-red-bg);
+            border-color: var(--accent-red);
+            color: var(--accent-red);
+        }
+
+        .btn-danger:hover {
+            background: var(--accent-red);
+            color: white;
+        }
+
+        /* Navigation Sidebar */
+        .quiz-sidebar {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 1.5rem;
+            backdrop-filter: var(--glass-backdrop);
+            box-shadow: var(--shadow-md);
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .sidebar-title {
+            font-size: 1rem;
+            font-weight: 700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .grid-legend {
+            display: flex;
+            gap: 0.75rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .legend-dot.answered { background: var(--primary); }
+        .legend-dot.bookmarked { background: var(--accent-orange); }
+
+        .questions-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.5rem;
+        }
+
+        .grid-btn {
+            background: var(--bg-pill);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            aspect-ratio: 1;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .grid-btn:hover {
+            border-color: var(--primary);
+            color: var(--text-main);
+        }
+
+        .grid-btn.current {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: var(--primary-glow);
+            box-shadow: 0 0 8px var(--primary-glow);
+        }
+
+        .grid-btn.answered {
+            background: var(--primary);
+            color: var(--text-on-accent);
+            border-color: var(--primary);
+        }
+
+        .grid-btn.bookmarked::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent-orange);
+        }
+
+        .grid-btn.correct {
+            background: var(--accent-green-bg);
+            color: var(--accent-green);
+            border-color: var(--accent-green);
+        }
+
+        .grid-btn.incorrect {
+            background: var(--accent-red-bg);
+            color: var(--accent-red);
+            border-color: var(--accent-red);
+        }
+
+        /* Results Screen */
+        .result-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 3rem;
+            text-align: center;
+            backdrop-filter: var(--glass-backdrop);
+            box-shadow: var(--shadow-lg);
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .score-circle {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--bg-pill) 60%, rgba(99, 102, 241, 0.1) 100%);
+            border: 8px solid var(--primary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 30px rgba(99, 102, 241, 0.2);
+            animation: scaleIn 0.5s ease-out;
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .score-num {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--text-main);
+            line-height: 1.1;
+        }
+
+        .score-total {
+            font-size: 1rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .result-status {
+            font-size: 1.5rem;
+            font-weight: 800;
+            margin-top: 0.5rem;
+        }
+
+        .result-status.pass { color: var(--accent-green); }
+        .result-status.fail { color: var(--accent-red); }
+
+        .result-stats-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            background: var(--bg-pill);
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .result-stats-table th, .result-stats-table td {
+            padding: 1rem 1.25rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .result-stats-table th {
+            font-weight: 700;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+
+        .result-stats-table td {
+            font-size: 0.95rem;
+        }
+
+        .result-subject-bar-container {
+            width: 100%;
+            height: 8px;
+            background: var(--bg-page);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 0.4rem;
+        }
+
+        .result-subject-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+        }
+
+        /* Review Container */
+        .review-section {
+            width: 100%;
+            margin-top: 3rem;
+            text-align: left;
+        }
+
+        .review-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .review-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .review-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .review-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 1rem;
+        }
+
+        .review-q-text {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            line-height: 1.6;
+        }
+
+        .review-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .review-opt {
+            padding: 0.75rem 1.25rem;
+            background: var(--bg-pill);
+            border-radius: 12px;
+            font-size: 0.9rem;
+            border: 1px solid transparent;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .review-opt.correct {
+            border-color: var(--accent-green);
+            background: var(--accent-green-bg);
+            color: var(--accent-green);
+            font-weight: 600;
+        }
+
+        .review-opt.user-wrong {
+            border-color: var(--accent-red);
+            background: var(--accent-red-bg);
+            color: var(--accent-red);
+        }
+
+        .review-explanation {
+            background: var(--bg-pill);
+            padding: 1.25rem;
+            border-radius: 12px;
+            border-left: 3px solid var(--accent-green);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        .review-explanation h5 {
+            color: var(--accent-green);
+            font-weight: 700;
+            margin-bottom: 0.4rem;
+        }
+
+        /* Toast notifications */
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast i {
+            color: var(--accent-green);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-glow"></div>
+    <div class="ambient-glow-2"></div>
+
+    <!-- Header Navigation -->
+    <header>
+        <div class="logo-area" onclick="goHome()">
+            <i class="fa-solid fa-graduation-cap"></i>
+            <span>설비보전기사 스마트 퀴즈</span>
+        </div>
+        <div class="header-controls">
+            <div class="stats-pill">
+                <i class="fa-solid fa-fire"></i>
+                <span>누적 학습: <strong id="header-progress">0</strong>%</span>
+            </div>
+            <button class="btn-theme" onclick="toggleTheme()" title="테마 변경">
+                <i class="fa-solid fa-moon" id="theme-icon"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main>
+        
+        <!-- SCREEN 1: Home/Dashboard -->
+        <section id="screen-home" class="screen active">
+            <div class="hero-section">
+                <h1>설비보전기사 필기 완벽 대비</h1>
+                <p>총 100문항의 기출 모의고사를 무제한 퀴즈와 스마트 성적 분석 리포트로 정복하세요.</p>
+            </div>
+
+            <!-- Dashboard Overview -->
+            <div class="dashboard-grid">
+                <!-- Study Progress Card -->
+                <div class="dashboard-card">
+                    <h3><i class="fa-solid fa-chart-line"></i>학습 분석판</h3>
+                    <div class="stats-summary">
+                        <div class="stat-item">
+                            <div class="stat-value" id="stat-solved-count">0</div>
+                            <div class="stat-label">푼 문제 수</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="stat-avg-score">0%</div>
+                            <div class="stat-label">평균 점수</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="stat-bookmark-count">0</div>
+                            <div class="stat-label">북마크 질문</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Learning Statistics Card -->
+                <div class="dashboard-card">
+                    <h3><i class="fa-solid fa-award"></i>최근 시험 결과</h3>
+                    <div style="display: flex; align-items: center; justify-content: center; height: 100px; color: var(--text-muted);" id="recent-scores-placeholder">
+                        아직 치른 시험이 없습니다.
+                    </div>
+                    <div id="recent-scores-container" style="display:none; flex-direction: column; gap: 0.5rem;">
+                        <!-- scores loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings & Custom File Upload -->
+            <div class="dashboard-card" style="margin-bottom: 2rem; width: 100%;">
+                <h3><i class="fa-solid fa-file-import"></i>시험지 업로드 및 설정</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+                    <!-- Left: Settings -->
+                    <div style="display: flex; flex-direction: column; gap: 1rem;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; background: var(--bg-pill); padding: 0.75rem 1rem; border-radius: 12px; border: 1px solid var(--border-color);">
+                            <span style="font-size: 0.9rem; font-weight: 600;">실시간 정답/해설 보기 (연습 모드)</span>
+                            <label style="cursor: pointer; display: flex; align-items: center;">
+                                <input type="checkbox" id="setting-practice-mode" class="toggle-checkbox" checked onchange="saveSettings()">
+                                <span class="toggle-switch"></span>
+                            </label>
+                        </div>
+                        
+                        <div style="display: flex; align-items: center; justify-content: space-between; background: var(--bg-pill); padding: 0.75rem 1rem; border-radius: 12px; border: 1px solid var(--border-color);">
+                            <span style="font-size: 0.9rem; font-weight: 600;">현재 시험지 선택</span>
+                            <select id="select-active-exam" style="background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main); padding: 0.4rem 0.8rem; border-radius: 8px; font-weight: 600; cursor: pointer;" onchange="switchExamDatabase()">
+                                <option value="default">기본 설비보전기사 시험 (100문항)</option>
+                                <option value="custom" id="opt-custom-exam" disabled>업로드된 시험 없음</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Right: File Upload -->
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        <div style="border: 2px dashed var(--border-color); border-radius: 16px; padding: 1.25rem; text-align: center; background: var(--bg-pill); cursor: pointer; position: relative;" id="drop-zone" onclick="triggerFileInput()">
+                            <i class="fa-solid fa-cloud-arrow-up" style="font-size: 1.8rem; color: var(--primary); margin-bottom: 0.5rem;"></i>
+                            <div style="font-size: 0.85rem; font-weight: 700;">마크다운 모의고사 파일 (.md) 첨부</div>
+                            <div style="font-size: 0.7rem; color: var(--text-muted); margin-top: 0.25rem;">클릭하거나 마우스로 드래그 앤 드롭</div>
+                            <input type="file" id="file-input" accept=".md" style="display: none;" onchange="handleFileSelect(event)">
+                        </div>
+                        <div id="file-info-bar" style="display: none; align-items: center; justify-content: space-between; background: rgba(16, 185, 129, 0.1); border: 1px solid var(--accent-green); padding: 0.5rem 1rem; border-radius: 10px; font-size: 0.8rem; font-weight: 600;">
+                            <span style="color: var(--accent-green);" id="file-info-text">파일명.md (100문항 로드됨)</span>
+                            <button onclick="resetCustomExam()" style="background: none; border: none; color: var(--accent-red); cursor: pointer; font-size: 1rem;"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modes Selection -->
+            <div class="modes-title">시작할 학습 방식을 선택하세요</div>
+            <div class="modes-grid">
+                
+                <!-- Mode 1: Random 20 Quiz -->
+                <div class="mode-card" onclick="startQuiz('random20')">
+                    <div class="mode-icon"><i class="fa-solid fa-bolt"></i></div>
+                    <h2>랜덤 20문항 퀴즈</h2>
+                    <p>전체 100문항 중에서 무작위로 20문제를 추출하여 빠르게 학습합니다. 가볍게 실력을 검증하기에 좋습니다.</p>
+                </div>
+
+                <!-- Mode 2: Full Mock Exam -->
+                <div class="mode-card" onclick="startQuiz('full')">
+                    <div class="mode-icon"><i class="fa-solid fa-file-signature"></i></div>
+                    <h2>실전 모의고사 (100문항)</h2>
+                    <p>제1과목부터 제5과목까지 총 100문제를 시험 환경과 똑같이 60분의 제한시간 동안 풀어봅니다.</p>
+                </div>
+
+                <!-- Mode 3: Subject Review -->
+                <div class="mode-card" id="mode-subject-card">
+                    <div class="mode-icon"><i class="fa-solid fa-book-open"></i></div>
+                    <h2>과목별 선택 학습</h2>
+                    <p>특정 과목만 선택하여 집중 트레이닝합니다. 약점 보완에 아주 효과적입니다.</p>
+                    
+                    <div class="subject-selector" id="subject-selector-panel">
+                        <!-- 과목 목록이 스크립트에 의해 동적으로 생성됩니다. -->
+                    </div>
+                </div>
+
+                <!-- Mode 4: Bookmarked Questions -->
+                <div class="mode-card" onclick="startQuiz('bookmarks')">
+                    <div class="mode-icon" style="color: var(--accent-orange);"><i class="fa-solid fa-star"></i></div>
+                    <h2>오답 및 북마크 복습</h2>
+                    <p>북마크에 저장한 질문들만 따로 모아서 오답 노트를 학습합니다. 완벽한 대비를 위한 필수 코스입니다.</p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SCREEN 2: Quiz Panel -->
+        <section id="screen-quiz" class="screen">
+            <div class="quiz-layout">
+                
+                <!-- Left: Question Area -->
+                <div class="quiz-main">
+                    <!-- Progress Header -->
+                    <div class="quiz-header">
+                        <div class="quiz-info">
+                            <span class="quiz-subject" id="current-question-subject">제1과목. 설비 진단 및 계측</span>
+                            <span class="quiz-progress-text">Q. <strong id="current-question-num">1</strong> / <span id="total-questions-num">20</span></span>
+                        </div>
+                        <div class="quiz-timer" id="quiz-timer-box" style="display: none;">
+                            <i class="fa-regular fa-clock"></i>
+                            <span id="timer-text">60:00</span>
+                        </div>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="progress-bar-container">
+                        <div class="progress-bar-fill" id="quiz-progress-bar"></div>
+                    </div>
+
+                    <!-- Question Detail Card -->
+                    <div class="question-card">
+                        <div class="question-actions-top">
+                            <button class="btn-icon" id="btn-bookmark" onclick="toggleBookmarkCurrent()" title="북마크 등록/해제">
+                                <i class="fa-solid fa-star"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="question-text" id="question-text-content">
+                            문제를 불러오는 중입니다...
+                        </div>
+
+                        <div class="options-list" id="question-options-list">
+                            <!-- Options loaded dynamically -->
+                        </div>
+
+                        <!-- Realtime Explanation Box -->
+                        <div class="explanation-box" id="explanation-container">
+                            <h4><i class="fa-solid fa-lightbulb"></i>정답 해설</h4>
+                            <div class="explanation-text" id="explanation-text-content">
+                                해설 내용
+                            </div>
+                            <div class="study-point" id="study-point-content">
+                                학습 포인트: 단위 변환에 따른 식의 변화
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Navigation Action Buttons -->
+                    <div class="nav-buttons">
+                        <button class="btn" onclick="prevQuestion()" id="btn-prev-q">
+                            <i class="fa-solid fa-chevron-left"></i>이전 문항
+                        </button>
+                        
+                        <button class="btn btn-primary" onclick="nextQuestion()" id="btn-next-q">
+                            다음 문항<i class="fa-solid fa-chevron-right"></i>
+                        </button>
+
+                        <button class="btn btn-danger" onclick="submitExamPrompt()" id="btn-submit-exam" style="margin-left: auto; display: none;">
+                            <i class="fa-solid fa-check-double"></i>최종 제출
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right: Navigator Sidebar -->
+                <div class="quiz-sidebar">
+                    <div class="sidebar-title">
+                        <span>문항 바로가기</span>
+                        <span id="answered-count" style="font-size: 0.85rem; color: var(--primary);">0/20 완료</span>
+                    </div>
+                    
+                    <div class="grid-legend">
+                        <div class="legend-item"><span class="legend-dot answered"></span>풀음</div>
+                        <div class="legend-item"><span class="legend-dot bookmarked"></span>북마크</div>
+                    </div>
+
+                    <div class="questions-grid" id="sidebar-questions-grid">
+                        <!-- grid buttons loaded dynamically -->
+                    </div>
+
+                    <button class="btn btn-danger" onclick="exitQuizPrompt()" style="margin-top: 1rem; width: 100%; justify-content: center;">
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i>학습 종료
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SCREEN 3: Results -->
+        <section id="screen-result" class="screen">
+            <div class="result-card">
+                <h1 style="font-size: 2.2rem; font-weight: 800;">학습 성적 분석 리포트</h1>
+                
+                <div class="score-circle">
+                    <span class="score-num" id="result-score-val">85</span>
+                    <span class="score-total">/ <span id="result-total-val">100</span> 점</span>
+                </div>
+
+                <div>
+                    <div class="result-status" id="result-status-text">합격을 축하합니다! (합격)</div>
+                    <p style="color: var(--text-muted); margin-top: 0.5rem; font-size: 0.95rem;" id="result-meta-text">소요 시간: 12분 40초 | 맞춘 문제: 17/20</p>
+                </div>
+
+                <!-- Subject scores -->
+                <table class="result-stats-table">
+                    <thead>
+                        <tr>
+                            <th>과목명</th>
+                            <th>점수 / 정답률</th>
+                            <th>정답 분석</th>
+                        </tr>
+                    </thead>
+                    <tbody id="result-table-body">
+                        <!-- dynamically rendered subject rows -->
+                    </tbody>
+                </table>
+                <div style="display: flex; gap: 1rem; width: 100%; justify-content: center;">
+                    <button class="btn btn-primary" onclick="goHome()" style="padding: 1rem 2rem;">
+                        <i class="fa-solid fa-house"></i>대시보드로 돌아가기
+                    </button>
+                    <button class="btn" id="btn-re-quiz" onclick="restartFailedOnly()" style="padding: 1rem 2rem; display: none;">
+                        <i class="fa-solid fa-rotate-left"></i>틀린 문제만 다시 풀기
+                    </button>
+                </div>
+                <div class="review-section">
+                    <div class="review-title">
+                        <i class="fa-solid fa-magnifying-glass-chart"></i>
+                        <span>문항 오답 리뷰</span>
+                    </div>
+                    <div class="review-list" id="result-review-list"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="toast" id="toast-notif">
+        <i class="fa-solid fa-circle-check"></i>
+        <span id="toast-text">북마크에 저장되었습니다.</span>
+    </div>
+
+    <script src="questions_data.js"></script>
+    <script>
+        // Quiz System State
+        let state = {
+            currentMode: '', // 'random20', 'full', 'subject', 'bookmarks'
+            selectedSubjectId: null, // subject identifier
+            activeQuestions: [], // parsed questions being solved
+            userAnswers: {}, // key: question index, value: selected option (1-4)
+            bookmarks: [], // default bookmarks
+            customBookmarks: [], // custom bookmarks
+            currentIndex: 0, // current active question index in activeQuestions
+            isPracticeMode: true, // show immediate answers
+            startTime: null,
+            timerInterval: null,
+            timeRemaining: 0, // in seconds
+            activeDatabaseName: 'default', // 'default' or 'custom'
+            customQuestions: [], // custom parsed questions from markdown
+            customExamName: '', // name of the custom uploaded file
+            stats: {
+                solvedCount: 0,
+                examHistory: [] // list of objects: { date, mode, score, total, elapsed }
+            }
+        };
+
+        // Initialize App
+        window.addEventListener('DOMContentLoaded', () => {
+            loadStateFromLocalStorage();
+            initTheme();
+            initDragAndDrop();
+            updateDashboard();
+            renderSubjectSelector();
+            
+            // Toggle subject selection display
+            const subCard = document.getElementById('mode-subject-card');
+            const selector = document.getElementById('subject-selector-panel');
+            subCard.addEventListener('click', (e) => {
+                const isVisible = selector.style.display === 'grid';
+                selector.style.display = isVisible ? 'none' : 'grid';
+            });
+            
+            // Close subject selector when clicking outside
+            document.addEventListener('click', (e) => {
+                if (!subCard.contains(e.target)) {
+                    selector.style.display = 'none';
+                }
+            });
+        });
+
+        // Get Active Database
+        function getActiveQuestionsDatabase() {
+            if (state.activeDatabaseName === 'custom' && state.customQuestions && state.customQuestions.length > 0) {
+                return state.customQuestions;
+            }
+            return QUESTIONS;
+        }
+
+        // Get Active Bookmarks
+        function getActiveBookmarks() {
+            if (state.activeDatabaseName === 'custom') {
+                return state.customBookmarks || [];
+            }
+            return state.bookmarks || [];
+        }
+
+        // Local Storage persistence
+        function loadStateFromLocalStorage() {
+            try {
+                const savedBookmarks = localStorage.getItem('quiz_bookmarks');
+                if (savedBookmarks) state.bookmarks = JSON.parse(savedBookmarks);
+                
+                const savedCustomBookmarks = localStorage.getItem('quiz_custom_bookmarks');
+                if (savedCustomBookmarks) state.customBookmarks = JSON.parse(savedCustomBookmarks);
+                
+                const savedStats = localStorage.getItem('quiz_stats');
+                if (savedStats) state.stats = JSON.parse(savedStats);
+                
+                const savedSettings = localStorage.getItem('quiz_settings');
+                if (savedSettings) {
+                    const settings = JSON.parse(savedSettings);
+                    state.isPracticeMode = settings.isPracticeMode !== undefined ? settings.isPracticeMode : true;
+                    document.getElementById('setting-practice-mode').checked = state.isPracticeMode;
+                }
+
+                // Load custom questions if they exist in local storage
+                const savedCustomQuestions = localStorage.getItem('quiz_custom_questions');
+                const savedCustomExamName = localStorage.getItem('quiz_custom_exam_name');
+                if (savedCustomQuestions && savedCustomExamName) {
+                    state.customQuestions = JSON.parse(savedCustomQuestions);
+                    state.customExamName = savedCustomExamName;
+                    
+                    // Update UI for custom questions
+                    const optCustom = document.getElementById('opt-custom-exam');
+                    optCustom.disabled = false;
+                    optCustom.textContent = `${state.customExamName} (${state.customQuestions.length}문항)`;
+                    
+                    const infoBar = document.getElementById('file-info-bar');
+                    const infoText = document.getElementById('file-info-text');
+                    infoText.textContent = `${state.customExamName} (${state.customQuestions.length}문항 로드됨)`;
+                    infoBar.style.display = 'flex';
+                    
+                    // Switch to custom by default if it was saved
+                    const savedActiveDB = localStorage.getItem('quiz_active_db');
+                    if (savedActiveDB === 'custom') {
+                        state.activeDatabaseName = 'custom';
+                        document.getElementById('select-active-exam').value = 'custom';
+                    }
+                }
+            } catch (e) {
+                console.error("Local storage error:", e);
+            }
+        }
+
+        function saveStateToLocalStorage() {
+            try {
+                localStorage.setItem('quiz_bookmarks', JSON.stringify(state.bookmarks));
+                localStorage.setItem('quiz_custom_bookmarks', JSON.stringify(state.customBookmarks));
+                localStorage.setItem('quiz_stats', JSON.stringify(state.stats));
+                localStorage.setItem('quiz_active_db', state.activeDatabaseName);
+            } catch (e) {
+                console.error("Local storage save error:", e);
+            }
+        }
+
+        def_save_settings = window.saveSettings;
+        window.saveSettings = function() {
+            state.isPracticeMode = document.getElementById('setting-practice-mode').checked;
+            try {
+                localStorage.setItem('quiz_settings', JSON.stringify({ isPracticeMode: state.isPracticeMode }));
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        // Switch Exam Database
+        window.switchExamDatabase = function() {
+            const val = document.getElementById('select-active-exam').value;
+            state.activeDatabaseName = val;
+            saveStateToLocalStorage();
+            updateDashboard();
+            renderSubjectSelector();
+            showToast(`${val === 'default' ? '기본 시험지' : '업로드 시험지'}로 전환되었습니다.`, 'fa-rotate');
+        }
+
+        // Trigger input file selection
+        window.triggerFileInput = function() {
+            document.getElementById('file-input').click();
+        }
+
+        // File Selection Handlers
+        window.handleFileSelect = function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                processMarkdownFile(file);
+            }
+        }
+
+        // Drag and Drop Zone Init
+        function initDragAndDrop() {
+            const dropZone = document.getElementById('drop-zone');
+            if (!dropZone) return;
+
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.style.borderColor = 'var(--primary)';
+                dropZone.style.background = 'var(--primary-glow)';
+            });
+
+            dropZone.addEventListener('dragleave', (e) => {
+                e.preventDefault();
+                dropZone.style.borderColor = 'var(--border-color)';
+                dropZone.style.background = 'var(--bg-pill)';
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropZone.style.borderColor = 'var(--border-color)';
+                dropZone.style.background = 'var(--bg-pill)';
+                
+                const file = e.dataTransfer.files[0];
+                if (file) {
+                    processMarkdownFile(file);
+                }
+            });
+        }
+
+        // File Reader and Parser Launcher
+        function processMarkdownFile(file) {
+            if (!file.name.endsWith('.md')) {
+                showToast("마크다운(.md) 파일만 업로드할 수 있습니다.", "fa-triangle-exclamation");
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const text = e.target.result;
+                try {
+                    const parsed = parseMarkdownToQuestions(text);
+                    if (parsed && parsed.length > 0) {
+                        state.customQuestions = parsed;
+                        state.customExamName = file.name;
+                        state.customBookmarks = []; // Reset bookmarks for new exam
+                        
+                        // Save in localStorage
+                        localStorage.setItem('quiz_custom_questions', JSON.stringify(parsed));
+                        localStorage.setItem('quiz_custom_exam_name', file.name);
+                        localStorage.setItem('quiz_custom_bookmarks', JSON.stringify([]));
+                        
+                        // Update UI
+                        const optCustom = document.getElementById('opt-custom-exam');
+                        optCustom.disabled = false;
+                        optCustom.textContent = `${file.name} (${parsed.length}문항)`;
+                        
+                        const infoBar = document.getElementById('file-info-bar');
+                        const infoText = document.getElementById('file-info-text');
+                        infoText.textContent = `${file.name} (${parsed.length}문항 로드됨)`;
+                        infoBar.style.display = 'flex';
+                        
+                        // Auto-switch to custom exam
+                        state.activeDatabaseName = 'custom';
+                        document.getElementById('select-active-exam').value = 'custom';
+                        saveStateToLocalStorage();
+                        
+                        updateDashboard();
+                        renderSubjectSelector();
+                        showToast("성공적으로 시험지 파일을 읽어왔습니다!", "fa-circle-check");
+                    } else {
+                        showToast("파일에서 질문 형식을 인식하지 못했습니다. 형식을 확인하세요.", "fa-triangle-exclamation");
+                    }
+                } catch(err) {
+                    console.error(err);
+                    showToast("파일 파싱 중 에러가 발생했습니다.", "fa-triangle-exclamation");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Reset Custom Exam
+        window.resetCustomExam = function() {
+            if (!confirm("업로드된 시험지를 삭제하고 기본 시험지로 돌아가시겠습니까?")) return;
+            
+            state.customQuestions = [];
+            state.customExamName = '';
+            state.customBookmarks = [];
+            state.activeDatabaseName = 'default';
+            
+            localStorage.removeItem('quiz_custom_questions');
+            localStorage.removeItem('quiz_custom_exam_name');
+            localStorage.removeItem('quiz_custom_bookmarks');
+            saveStateToLocalStorage();
+            
+            // Update UI
+            const optCustom = document.getElementById('opt-custom-exam');
+            optCustom.disabled = true;
+            optCustom.textContent = `업로드된 시험 없음`;
+            
+            document.getElementById('select-active-exam').value = 'default';
+            document.getElementById('file-info-bar').style.display = 'none';
+            document.getElementById('file-input').value = '';
+            
+            updateDashboard();
+            renderSubjectSelector();
+            showToast("기본 시험지로 초기화되었습니다.", "fa-trash-can");
+        }
+
+        // Robust JS Parser matching the Python logic
+        function parseMarkdownToQuestions(content) {
+            const subjectRegex = /##\s+(제\d+과목:\s*[^\n]+)/g;
+            const subjectMatches = [];
+            let match;
+            
+            while ((match = subjectRegex.exec(content)) !== null) {
+                subjectMatches.push({
+                    title: match[1].trim(),
+                    index: match.index,
+                    length: match[0].length
+                });
+            }
+            
+            const parsedQuestions = [];
+            
+            if (subjectMatches.length === 0) {
+                subjectMatches.push({
+                    title: "일반 과목",
+                    index: 0,
+                    length: 0
+                });
+            }
+            
+            for (let i = 0; i < subjectMatches.length; i++) {
+                const currentSub = subjectMatches[i];
+                const nextSub = subjectMatches[i + 1];
+                
+                const startIdx = currentSub.index + currentSub.length;
+                const endIdx = nextSub ? nextSub.index : content.length;
+                
+                const subContent = content.substring(startIdx, endIdx);
+                
+                // Clean subject title from (문항 1~20)
+                let subjectTitle = currentSub.title;
+                subjectTitle = subjectTitle.replace(/\s*\(\s*문항\s*\d+~\d+\s*\)?/g, '').trim();
+                
+                // Split by question header: ### [number].
+                const qRegex = /###\s+(\d+)\.\s+/g;
+                const qMatches = [];
+                let qMatch;
+                while ((qMatch = qRegex.exec(subContent)) !== null) {
+                    qMatches.push({
+                        num: parseInt(qMatch[1]),
+                        index: qMatch.index,
+                        length: qMatch[0].length
+                    });
+                }
+                
+                for (let j = 0; j < qMatches.length; j++) {
+                    const currentQ = qMatches[j];
+                    const nextQ = qMatches[j + 1];
+                    
+                    const qStart = currentQ.index + currentQ.length;
+                    const qEnd = nextQ ? nextQ.index : subContent.length;
+                    
+                    const qBody = subContent.substring(qStart, qEnd).trim();
+                    
+                    // Extract options
+                    const optStart = qBody.indexOf('①');
+                    if (optStart === -1) continue;
+                    
+                    const qText = qBody.substring(0, optStart).trim();
+                    const optionsText = qBody.substring(optStart);
+                    
+                    // Match ①, ②, ③, ④
+                    const opt1Match = optionsText.match(/①\s*([\s\S]*?)(?=②|③|④|\*\s*\*\*정답|$)/);
+                    const opt2Match = optionsText.match(/②\s*([\s\S]*?)(?=①|③|④|\*\s*\*\*정답|$)/);
+                    const opt3Match = optionsText.match(/③\s*([\s\S]*?)(?=①|②|④|\*\s*\*\*정답|$)/);
+                    const opt4Match = optionsText.match(/④\s*([\s\S]*?)(?=①|②|③|\*\s*\*\*정답|$)/);
+                    
+                    const options = [
+                        opt1Match ? opt1Match[1].trim() : "",
+                        opt2Match ? opt2Match[1].trim() : "",
+                        opt3Match ? opt3Match[1].trim() : "",
+                        opt4Match ? opt4Match[1].trim() : ""
+                    ];
+                    
+                    for (let k = 0; k < options.length; k++) {
+                        options[k] = options[k].replace(/  \n/g, '\n').replace(/\s*\\$/g, '').trim();
+                    }
+                    
+                    // Answer
+                    const ansMatch = qBody.match(/\*\s*\*\*정답:\*\*\s*([①②③④\d]+)/);
+                    let answer = 0;
+                    if (ansMatch) {
+                        const ansStr = ansMatch[1].trim();
+                        const ansMap = {'①': 1, '②': 2, '③': 3, '④': 4, '1': 1, '2': 2, '3': 3, '4': 4};
+                        answer = ansMap[ansStr] || 0;
+                    }
+                    
+                    // Explanation
+                    const expMatch = qBody.match(/\*\s*\*\*상세 해설:\*\*\s*([\s\S]*?)(?=\*\s*\*\*학습 포인트|\Z|\n\s*\n\s*\*)/);
+                    let explanation = expMatch ? expMatch[1].trim() : "";
+                    explanation = explanation.replace(/\s*---\s*$/g, '').trim();
+                    
+                    // Study Point
+                    const spMatch = qBody.match(/\*\s*\*\*학습 포인트:\*\*\s*([\s\S]*?)(?=\Z|\n\s*\n\s*\*)/);
+                    let studyPoint = spMatch ? spMatch[1].trim() : "";
+                    studyPoint = studyPoint.replace(/\s*---\s*$/g, '').trim();
+                    
+                    parsedQuestions.push({
+                        id: currentQ.num,
+                        subject: subjectTitle,
+                        question: qText,
+                        options: options,
+                        answer: answer,
+                        explanation: explanation,
+                        studyPoint: studyPoint
+                    });
+                }
+            }
+            
+            return parsedQuestions;
+        }
+
+        // Dynamically Populate Subjects Dropdown based on active database
+        function renderSubjectSelector() {
+            const selector = document.getElementById('subject-selector-panel');
+            selector.innerHTML = '';
+            
+            const activeDatabase = getActiveQuestionsDatabase();
+            const uniqueSubjects = [];
+            
+            activeDatabase.forEach(q => {
+                if (!uniqueSubjects.includes(q.subject)) {
+                    uniqueSubjects.push(q.subject);
+                }
+            });
+
+            if (uniqueSubjects.length === 0) {
+                selector.innerHTML = `<div style="padding: 1rem; color: var(--text-muted); font-size: 0.85rem;">가용 과목이 없습니다.</div>`;
+                return;
+            }
+
+            uniqueSubjects.forEach((subj, idx) => {
+                const count = activeDatabase.filter(q => q.subject === subj).length;
+                const btn = document.createElement('button');
+                btn.className = 'subject-opt';
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    startQuiz('subject', subj);
+                });
+                btn.innerHTML = `${idx + 1}과목. ${subj} (${count}문항)`;
+                selector.appendChild(btn);
+            });
+        }
+
+        // Theme Toggle (Dark / Light)
+        function initTheme() {
+            const currentTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            updateThemeIcon(currentTheme);
+        }
+
+        window.toggleTheme = function() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        }
+
+        function updateThemeIcon(theme) {
+            const icon = document.getElementById('theme-icon');
+            if (icon) icon.className = theme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+        }
+
+        // Show toast notification
+        function showToast(text, iconClass = 'fa-circle-check') {
+            const toast = document.getElementById('toast-notif');
+            toast.querySelector('span').textContent = text;
+            toast.querySelector('i').className = `fa-solid ${iconClass}`;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2500);
+        }
+
+        // Update Dashboard Data
+        function updateDashboard() {
+            let solvedCount = state.stats.solvedCount || 0;
+            document.getElementById('stat-solved-count').textContent = solvedCount;
+            
+            let avgScore = 0;
+            if (state.stats.examHistory.length > 0) {
+                let sum = state.stats.examHistory.reduce((acc, curr) => acc + (curr.score / curr.total), 0);
+                avgScore = Math.round((sum / state.stats.examHistory.length) * 100);
+            }
+            document.getElementById('stat-avg-score').textContent = `${avgScore}%`;
+            
+            const activeBookmarks = getActiveBookmarks();
+            document.getElementById('stat-bookmark-count').textContent = activeBookmarks.length;
+            
+            const activeDatabase = getActiveQuestionsDatabase();
+            document.getElementById('header-progress').textContent = activeDatabase.length > 0 ? Math.min(100, Math.round((solvedCount / activeDatabase.length) * 100)) : 0;
+
+            // Load recent scores
+            const container = document.getElementById('recent-scores-container');
+            const placeholder = document.getElementById('recent-scores-placeholder');
+            
+            if (state.stats.examHistory.length > 0) {
+                placeholder.style.display = 'none';
+                container.style.display = 'flex';
+                container.innerHTML = '';
+                
+                const history = [...state.stats.examHistory].reverse().slice(0, 3);
+                history.forEach(item => {
+                    const el = document.createElement('div');
+                    el.style.display = 'flex';
+                    el.style.justifyContent = 'space-between';
+                    el.style.background = 'var(--bg-pill)';
+                    el.style.padding = '0.75rem 1rem';
+                    el.style.borderRadius = '10px';
+                    el.style.fontSize = '0.85rem';
+                    
+                    let modeText = '';
+                    if (item.mode === 'random20') modeText = '랜덤 20문제';
+                    else if (item.mode === 'full') modeText = '실전 100문제';
+                    else if (item.mode === 'subject') modeText = `과목별 학습`;
+                    else modeText = '오답/북마크';
+                    
+                    const percent = Math.round((item.score / item.total) * 100);
+                    const isPass = percent >= 60;
+                    
+                    el.innerHTML = `
+                        <div>
+                            <span style="font-weight: 700; color: var(--text-main);">${modeText}</span>
+                            <span style="color: var(--text-muted); margin-left: 0.5rem;">${item.date.split('T')[0]}</span>
+                        </div>
+                        <div style="font-weight: 700; color: ${isPass ? 'var(--accent-green)' : 'var(--accent-red)'}">
+                            ${item.score}/${item.total} (${percent}점) - ${isPass ? '합격' : '불합격'}
+                        </div>
+                    `;
+                    container.appendChild(el);
+                });
+            } else {
+                placeholder.style.display = 'flex';
+                container.style.display = 'none';
+            }
+        }
+
+        // Navigate Screens
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.goHome = function() {
+            clearInterval(state.timerInterval);
+            document.getElementById('quiz-timer-box').style.display = 'none';
+            showScreen('screen-home');
+            updateDashboard();
+        }
+
+        // Start Quiz Mode
+        window.startQuiz = function(mode, subjectId = null) {
+            state.currentMode = mode;
+            state.selectedSubjectId = subjectId;
+            state.userAnswers = {};
+            state.currentIndex = 0;
+            
+            const activeDatabase = getActiveQuestionsDatabase();
+            let pool = [];
+            
+            if (mode === 'random20') {
+                pool = shuffleArray([...activeDatabase]).slice(0, 20);
+            } else if (mode === 'full') {
+                pool = [...activeDatabase].sort((a, b) => a.id - b.id);
+            } else if (mode === 'subject') {
+                pool = activeDatabase.filter(q => q.subject === subjectId).sort((a, b) => a.id - b.id);
+            } else if (mode === 'bookmarks') {
+                const activeBookmarks = getActiveBookmarks();
+                pool = activeDatabase.filter(q => activeBookmarks.includes(q.id));
+                if (pool.length === 0) {
+                    showToast("북마크된 문제가 없습니다!", "fa-triangle-exclamation");
+                    return;
+                }
+                pool = shuffleArray(pool);
+            }
+
+            state.activeQuestions = pool;
+            state.startTime = new Date();
+
+            // Set up timer for Mock Exam Mode
+            if (mode === 'full') {
+                state.timeRemaining = 60 * 60; // 60 minutes
+                document.getElementById('quiz-timer-box').style.display = 'flex';
+                document.getElementById('timer-text').textContent = '60:00';
+                document.getElementById('quiz-timer-box').classList.remove('urgent');
+                
+                clearInterval(state.timerInterval);
+                state.timerInterval = setInterval(() => {
+                    state.timeRemaining--;
+                    if (state.timeRemaining <= 0) {
+                        clearInterval(state.timerInterval);
+                        submitExam();
+                        showToast("제한 시간이 만료되어 자동 제출되었습니다.", "fa-triangle-exclamation");
+                    }
+                    updateTimerDisplay();
+                }, 1000);
+            } else {
+                document.getElementById('quiz-timer-box').style.display = 'none';
+            }
+
+            document.getElementById('total-questions-num').textContent = pool.length;
+            
+            initSidebarGrid();
+            showScreen('screen-quiz');
+            loadQuestion(0);
+        }
+
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(state.timeRemaining / 60);
+            const secs = state.timeRemaining % 60;
+            const text = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            const box = document.getElementById('quiz-timer-box');
+            document.getElementById('timer-text').textContent = text;
+            
+            if (state.timeRemaining < 300) {
+                box.classList.add('urgent');
+            }
+        }
+
+        // Initialize Sidebar Navigation Grid
+        function initSidebarGrid() {
+            const grid = document.getElementById('sidebar-questions-grid');
+            grid.innerHTML = '';
+            
+            const activeBookmarks = getActiveBookmarks();
+            state.activeQuestions.forEach((q, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'grid-btn';
+                btn.id = `grid-btn-${idx}`;
+                btn.textContent = idx + 1;
+                btn.addEventListener('click', () => loadQuestion(idx));
+                
+                if (activeBookmarks.includes(q.id)) {
+                    btn.classList.add('bookmarked');
+                }
+                
+                grid.appendChild(btn);
+            });
+            updateSidebarStats();
+        }
+
+        function updateSidebarStats() {
+            const answered = Object.keys(state.userAnswers).length;
+            const total = state.activeQuestions.length;
+            document.getElementById('answered-count').textContent = `${answered}/${total} 완료`;
+        }
+
+        // Load Question details
+        function loadQuestion(index) {
+            state.currentIndex = index;
+            const q = state.activeQuestions[index];
+            
+            document.getElementById('current-question-subject').textContent = q.subject;
+            document.getElementById('current-question-num').textContent = index + 1;
+            
+            const percent = ((index + 1) / state.activeQuestions.length) * 100;
+            document.getElementById('quiz-progress-bar').style.width = `${percent}%`;
+
+            const btnBookmark = document.getElementById('btn-bookmark');
+            const activeBookmarks = getActiveBookmarks();
+            if (activeBookmarks.includes(q.id)) {
+                btnBookmark.classList.add('active');
+            } else {
+                btnBookmark.classList.remove('active');
+            }
+
+            const textContent = document.getElementById('question-text-content');
+            textContent.textContent = `${q.id}. ${q.question}`;
+
+            const list = document.getElementById('question-options-list');
+            list.innerHTML = '';
+
+            const expBox = document.getElementById('explanation-container');
+            expBox.style.display = 'none';
+
+            const userAns = state.userAnswers[index];
+            const hasAnswered = userAns !== undefined;
+
+            q.options.forEach((opt, idx) => {
+                const optNum = idx + 1;
+                const item = document.createElement('div');
+                item.className = 'option-item';
+                
+                const prefixMap = { 1: '①', 2: '②', 3: '③', 4: '④' };
+                item.innerHTML = `
+                    <span class="option-prefix">${prefixMap[optNum]}</span>
+                    <span class="option-label">${opt}</span>
+                `;
+
+                if (state.isPracticeMode) {
+                    if (hasAnswered) {
+                        if (optNum === q.answer) {
+                            item.classList.add('correct');
+                        } else if (optNum === userAns) {
+                            item.classList.add('incorrect');
+                        }
+                    } else {
+                        item.addEventListener('click', () => selectOption(optNum));
+                    }
+                } else {
+                    if (userAns === optNum) {
+                        item.classList.add('selected');
+                    }
+                    item.addEventListener('click', () => selectOption(optNum));
+                }
+
+                list.appendChild(item);
+            });
+
+            if (state.isPracticeMode && hasAnswered) {
+                showExplanation(q);
+            }
+
+            const btnPrev = document.getElementById('btn-prev-q');
+            const btnNext = document.getElementById('btn-next-q');
+            const btnSubmit = document.getElementById('btn-submit-exam');
+
+            btnPrev.disabled = index === 0;
+            btnPrev.style.opacity = index === 0 ? '0.5' : '1';
+
+            if (index === state.activeQuestions.length - 1) {
+                btnNext.style.display = 'none';
+                btnSubmit.style.display = 'inline-flex';
+            } else {
+                btnNext.style.display = 'inline-flex';
+                btnSubmit.style.display = 'none';
+            }
+
+            document.querySelectorAll('.questions-grid .grid-btn').forEach(btn => btn.classList.remove('current'));
+            const activeGridBtn = document.getElementById(`grid-btn-${index}`);
+            if (activeGridBtn) activeGridBtn.classList.add('current');
+
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: "$$", right: "$$", display: true},
+                    {left: "\(", right: "\)", display: false},
+                    {left: "$", right: "$", display: false}
+                ],
+                throwOnError: false
+            });
+        }
+
+        // Show Explanation box
+        function showExplanation(q) {
+            const box = document.getElementById('explanation-container');
+            const txt = document.getElementById('explanation-text-content');
+            const sp = document.getElementById('study-point-content');
+
+            txt.textContent = q.explanation;
+            if (q.studyPoint) {
+                sp.style.display = 'block';
+                sp.textContent = `학습 포인트: ${q.studyPoint}`;
+            } else {
+                sp.style.display = 'none';
+            }
+
+            box.style.display = 'block';
+            
+            renderMathInElement(box, {
+                delimiters: [
+                    {left: "$$", right: "$$", display: true},
+                    {left: "\(", right: "\)", display: false},
+                    {left: "$", right: "$", display: false}
+                ],
+                throwOnError: false
+            });
+        }
+
+        // Handle user selecting an option
+        function selectOption(optionNum) {
+            const currentQ = state.activeQuestions[state.currentIndex];
+            state.userAnswers[state.currentIndex] = optionNum;
+            
+            const gridBtn = document.getElementById(`grid-btn-${state.currentIndex}`);
+            if (gridBtn) gridBtn.classList.add('answered');
+
+            if (state.isPracticeMode) {
+                loadQuestion(state.currentIndex);
+                if (gridBtn) {
+                    if (optionNum === currentQ.answer) {
+                        gridBtn.classList.add('correct');
+                    } else {
+                        gridBtn.classList.add('incorrect');
+                    }
+                }
+            } else {
+                const items = document.querySelectorAll('.options-list .option-item');
+                items.forEach((item, idx) => {
+                    if (idx + 1 === optionNum) {
+                        item.classList.add('selected');
+                    } else {
+                        item.classList.remove('selected');
+                    }
+                });
+            }
+
+            updateSidebarStats();
+        }
+
+        // Go to next / previous questions
+        window.nextQuestion = function() {
+            if (state.currentIndex < state.activeQuestions.length - 1) {
+                loadQuestion(state.currentIndex + 1);
+            }
+        }
+
+        // Previous Question
+        window.prevQuestion = function() {
+            if (state.currentIndex > 0) {
+                loadQuestion(state.currentIndex - 1);
+            }
+        }
+
+        // Bookmark Toggle
+        window.toggleBookmarkCurrent = function() {
+            const currentQ = state.activeQuestions[state.currentIndex];
+            const activeBookmarks = getActiveBookmarks();
+            const idx = activeBookmarks.indexOf(currentQ.id);
+            const gridBtn = document.getElementById(`grid-btn-${state.currentIndex}`);
+            const btnBookmark = document.getElementById('btn-bookmark');
+
+            if (idx === -1) {
+                activeBookmarks.push(currentQ.id);
+                btnBookmark.classList.add('active');
+                if (gridBtn) gridBtn.classList.add('bookmarked');
+                showToast("오답노트 북마크에 등록되었습니다.", "fa-star");
+            } else {
+                activeBookmarks.splice(idx, 1);
+                btnBookmark.classList.remove('active');
+                if (gridBtn) gridBtn.classList.remove('bookmarked');
+                showToast("북마크가 해제되었습니다.", "fa-circle-check");
+            }
+            
+            if (state.activeDatabaseName === 'custom') {
+                state.customBookmarks = activeBookmarks;
+            } else {
+                state.bookmarks = activeBookmarks;
+            }
+            saveStateToLocalStorage();
+        }
+
+        // Submit Quiz/Exam prompt
+        window.submitExamPrompt = function() {
+            const total = state.activeQuestions.length;
+            const solved = Object.keys(state.userAnswers).length;
+            
+            if (solved < total) {
+                const confirmed = confirm(`풀지 않은 문제가 ${total - solved}문항 있습니다. 이대로 최종 제출하시겠습니까?`);
+                if (!confirmed) return;
+            } else {
+                const confirmed = confirm("퀴즈를 최종 제출하고 결과를 확인하시겠습니까?");
+                if (!confirmed) return;
+            }
+            
+            submitExam();
+        }
+
+        // Process final submission and show results
+        function submitExam() {
+            clearInterval(state.timerInterval);
+            
+            const total = state.activeQuestions.length;
+            let correctCount = 0;
+            const subjectStats = {};
+            
+            const reviewList = document.getElementById('result-review-list');
+            reviewList.innerHTML = '';
+            
+            state.activeQuestions.forEach((q, idx) => {
+                const userAns = state.userAnswers[idx];
+                const isCorrect = userAns === q.answer;
+                
+                if (isCorrect) correctCount++;
+                
+                if (!subjectStats[q.subject]) {
+                    subjectStats[q.subject] = { correct: 0, total: 0 };
+                }
+                subjectStats[q.subject].total++;
+                if (isCorrect) {
+                    subjectStats[q.subject].correct++;
+                }
+
+                if (!isCorrect) {
+                    const reviewItem = document.createElement('div');
+                    reviewItem.className = 'review-item';
+                    
+                    const prefixMap = { 1: '①', 2: '②', 3: '③', 4: '④' };
+                    let optionsMarkup = '';
+                    
+                    q.options.forEach((opt, oIdx) => {
+                        const optNum = oIdx + 1;
+                        let extraClass = '';
+                        if (optNum === q.answer) {
+                            extraClass = 'correct';
+                        } else if (optNum === userAns) {
+                            extraClass = 'user-wrong';
+                        }
+                        
+                        optionsMarkup += `
+                            <div class="review-opt ${extraClass}">
+                                <span>${prefixMap[optNum]}</span>
+                                <span>${opt}</span>
+                            </div>
+                        `;
+                    });
+
+                    reviewItem.innerHTML = `
+                        <div class="review-item-header">
+                            <span>${q.subject}</span><span style="color: var(--accent-red);"><i class="fa-solid fa-circle-xmark"></i> 오답</span>
+                        </div>
+                        <div class="review-q-text">${q.id}. ${q.question}</div>
+                        <div class="review-options">${optionsMarkup}</div>
+                        <div class="review-explanation">
+                            <h5>해설</h5>
+                            <div>${q.explanation}</div>
+                            ${q.studyPoint ? `<div style="margin-top:0.5rem; font-weight:700; color:var(--accent-orange); font-size:0.8rem;">포인트: ${q.studyPoint}</div>` : ''}
+                        </div>
+                    `;
+                    reviewList.appendChild(reviewItem);
+                }
+            });
+
+            // Update user stats
+            state.stats.solvedCount = (state.stats.solvedCount || 0) + Object.keys(state.userAnswers).length;
+            
+            const endTime = new Date();
+            const elapsedMs = endTime - state.startTime;
+            const elapsedMins = Math.floor(elapsedMs / 60000);
+            const elapsedSecs = Math.floor((elapsedMs % 60000) / 1000);
+            const timeStr = `${elapsedMins}분 ${elapsedSecs}초`;
+            
+            const finalScore = Math.round((correctCount / total) * 100);
+            
+            state.stats.examHistory.push({
+                date: new Date().toISOString(),
+                mode: state.currentMode,
+                score: correctCount,
+                total: total,
+                elapsed: timeStr
+            });
+            saveStateToLocalStorage();
+
+            // Populate Results UI
+            document.getElementById('result-score-val').textContent = finalScore;
+            document.getElementById('result-total-val').textContent = total;
+            
+            const isPass = finalScore >= 60;
+            const statusText = document.getElementById('result-status-text');
+            statusText.textContent = isPass 
+                ? `합격 기준 달성 (${finalScore}점 / Pass)` 
+                : `기준치 미달입니다 (${finalScore}점 / Fail)`;
+            statusText.className = `result-status ${isPass ? 'pass' : 'fail'}`;
+
+            document.getElementById('result-meta-text').textContent = `풀이 시간: ${timeStr} | 맞춘 문제: ${correctCount} / ${total}`;
+
+            const tableBody = document.getElementById('result-table-body');
+            tableBody.innerHTML = '';
+            
+            Object.keys(subjectStats).forEach(subj => {
+                const stats = subjectStats[subj];
+                const pct = Math.round((stats.correct / stats.total) * 100);
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><strong>${subj}</strong></td>
+                    <td>
+                        <span style="font-weight: 700;">${pct}%</span> <span style="font-size:0.8rem; color: var(--text-muted);">(${stats.correct}/${stats.total})</span>
+                        <div class="result-subject-bar-container"><div class="result-subject-bar-fill" style="width: ${pct}%; background-color: ${pct >= 60 ? 'var(--accent-green)' : 'var(--accent-red)'}"></div></div>
+                    </td>
+                    <td>
+                        <span style="color: var(--accent-green); font-weight:700;">맞음 ${stats.correct}</span> / <span style="color: var(--accent-red); font-weight:700;">틀림 ${stats.total - stats.correct}</span>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+
+            const btnReQuiz = document.getElementById('btn-re-quiz');
+            if (correctCount < total) {
+                btnReQuiz.style.display = 'inline-flex';
+            } else {
+                btnReQuiz.style.display = 'none';
+            }
+
+            showScreen('screen-result');
+
+            renderMathInElement(reviewList, {
+                delimiters: [
+                    {left: "$$", right: "$$", display: true},
+                    {left: "\(", right: "\)", display: false},
+                    {left: "$", right: "$", display: false}
+                ],
+                throwOnError: false
+            });
+        }
+
+        // Restart failed only
+        window.restartFailedOnly = function() {
+            const failedPool = [];
+            state.activeQuestions.forEach((q, idx) => {
+                if (state.userAnswers[idx] !== q.answer) {
+                    failedPool.push(q);
+                }
+            });
+
+            if (failedPool.length > 0) {
+                state.activeQuestions = failedPool;
+                state.userAnswers = {};
+                state.currentIndex = 0;
+                state.startTime = new Date();
+                
+                document.getElementById('total-questions-num').textContent = failedPool.length;
+                initSidebarGrid();
+                showScreen('screen-quiz');
+                loadQuestion(0);
+            }
+        }
+
+        // Exit prompt
+        window.exitQuizPrompt = function() {
+            const confirmed = confirm("현재 진행 중인 학습을 종료하고 메인화면으로 돌아가시겠습니까? 진행 사항은 저장되지 않습니다.");
+            if (confirmed) {
+                goHome();
+            }
+        }
+    </script>
+
+</body>
+</html>
